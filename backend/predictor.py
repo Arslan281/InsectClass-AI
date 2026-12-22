@@ -1,6 +1,10 @@
 
 from pathlib import Path
 import json
+from src.approval import load_approved
+
+from src.descriptors import representations
+from src.gate import prepare
 
 import numpy as np
 import tensorflow as tf
@@ -23,49 +27,18 @@ DETECTOR_PATH = (
     / "insect_detector_v3.keras"
 )
 
-DETECTION_THRESHOLD = 0.5
+RELEASE = MODEL_DIR / "protected_v1"
+gate_config = json.loads((RELEASE / "gate.json").read_text())
+DETECTION_THRESHOLD = gate_config["threshold"]
 
-# -----------------------------------
-# 2. LOAD CLASS NAMES
-# -----------------------------------
-
-with open(
-    DATA_DIR / "class_mapping.json",
-    "r",
-    encoding="utf-8"
-) as file:
-    class_mapping = json.load(file)
-
-class_names = []
-
-for i in range(15):
-    info = class_mapping[str(i)]
-
-    if isinstance(info, dict):
-        class_names.append(info.get("name", str(i)))
-    else:
-        class_names.append(str(info))
-
-# -----------------------------------
-# -----------------------------------
-# 3. LOAD IMPROVED ANN MODELS
-# -----------------------------------
-
-print("Loading improved InsectClass AI models...")
-
-models = {
-    "single_layer": tf.keras.models.load_model(
-        MODEL_DIR / "improved_single_layer_s_full_noaug.keras",
-        compile=False
-    ),
-
-    "multilayer": tf.keras.models.load_model(
-        MODEL_DIR / "improved_multilayer_m_final_512.keras",
-        compile=False
-    )
+mapping = json.loads((DATA_DIR / "class_mapping.json").read_text(encoding="utf8"))
+class_names = [mapping[str(i)]["name"] for i in range(15)]
+models, release = load_approved(class_names)
+input_kinds = {
+    key: info.get("kind", "pixels" if key == "custom_cnn" else "original")
+    for key, info in release["metrics"].items()
 }
 
-print("Both improved ANN models loaded successfully!")
 # -----------------------------------
 # 4. LOAD INSECT DETECTION GATE
 # -----------------------------------
@@ -85,20 +58,7 @@ print("Insect Detection Gate V3 loaded successfully!")
 
 def preprocess_detector_image(image: Image.Image):
 
-    image = image.convert("RGB")
-    image = image.resize((128, 128))
-
-    image_array = np.asarray(
-        image,
-        dtype=np.float32
-    )
-
-    image_array = (
-        tf.keras.applications.mobilenet_v2
-        .preprocess_input(image_array)
-    )
-
-    return np.expand_dims(image_array, axis=0)
+    return prepare(image, gate_config["method"])[None, ...]
 
 # -----------------------------------
 # 6. CHECK WHETHER IMAGE HAS AN INSECT
@@ -115,6 +75,9 @@ def detect_insect(image: Image.Image):
         ).numpy().reshape(-1)[0]
     )
 
+    if not 0 <= score <= 1:
+        raise RuntimeError("Invalid detector probability")
+
     return {
         "is_insect": score >= DETECTION_THRESHOLD,
         "insect_score": round(score, 4),
@@ -122,7 +85,7 @@ def detect_insect(image: Image.Image):
     }
 
 # -----------------------------------
-# 7. PREPROCESS FOR ORIGINAL ANNS
+# 7. PREPROCESS FOR CLASSIFIERS
 # -----------------------------------
 
 def preprocess_image(image: Image.Image):
@@ -138,25 +101,24 @@ def preprocess_image(image: Image.Image):
     return np.expand_dims(image_array, axis=0)
 
 # -----------------------------------
-# 8. RUN ORIGINAL ANN CLASSIFIERS
+# 8. RUN CLASSIFIERS
 # -----------------------------------
 
 def predict_insect(image: Image.Image):
 
     processed_image = preprocess_image(image)
 
+    features = representations(processed_image, set(input_kinds.values()))
     results = {}
 
     for model_name, model in models.items():
 
-        probabilities = model.predict(
-            processed_image,
-            verbose=0
-        )[0]
+        inputs = features[input_kinds[model_name]]
+        probabilities = model(inputs, training=False).numpy()[0]
+        if not np.isclose(probabilities.sum(), 1, atol=1e-5) or np.any(probabilities < 0):
+            raise RuntimeError(f"Invalid probabilities from {model_name}")
 
-        top_indices = np.argsort(
-            probabilities
-        )[::-1][:3]
+        top_indices = np.argsort(-probabilities, kind="stable")[:3]
 
         top_predictions = []
 
@@ -176,6 +138,9 @@ def predict_insect(image: Image.Image):
             ],
             "top_predictions": top_predictions
         }
+
+        if model_name == "custom_cnn":
+            results[model_name]["probabilities"] = probabilities.tolist()
 
     return results
 
@@ -200,7 +165,7 @@ def analyze_image(image: Image.Image):
             "predictions": None
         }
 
-    # Insect detected: run both original ANNs
+    # Insect detected: run available classifiers
     predictions = predict_insect(image)
 
     return {

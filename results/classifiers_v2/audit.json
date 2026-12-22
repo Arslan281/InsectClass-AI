@@ -1,0 +1,83 @@
+{
+  "train": {
+    "count": 15662,
+    "class_counts": [
+      3186,
+      2456,
+      1138,
+      1018,
+      989,
+      962,
+      845,
+      840,
+      836,
+      767,
+      690,
+      516,
+      513,
+      473,
+      433
+    ],
+    "duplicate_pixels": 1,
+    "conflicting_labels": 0,
+    "labels_match": true
+  },
+  "val": {
+    "count": 2608,
+    "class_counts": [
+      530,
+      409,
+      189,
+      170,
+      165,
+      160,
+      141,
+      139,
+      139,
+      128,
+      115,
+      86,
+      86,
+      79,
+      72
+    ],
+    "duplicate_pixels": 0,
+    "conflicting_labels": 0,
+    "labels_match": true
+  },
+  "test": {
+    "count": 7841,
+    "class_counts": [
+      1594,
+      1229,
+      570,
+      510,
+      495,
+      482,
+      423,
+      421,
+      419,
+      384,
+      345,
+      258,
+      257,
+      237,
+      217
+    ],
+    "duplicate_pixels": 0,
+    "conflicting_labels": 0,
+    "labels_match": true
+  },
+  "train_val": {
+    "filenames": 0,
+    "pixels": 0
+  },
+  "train_test": {
+    "filenames": 0,
+    "pixels": 0
+  },
+  "val_test": {
+    "filenames": 0,
+    "pixels": 0
+  }
+}

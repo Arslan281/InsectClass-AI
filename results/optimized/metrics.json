@@ -1,0 +1,47 @@
+{
+  "single_layer": {
+    "accuracy": 0.5348807550057391,
+    "precision": 0.5017418587775918,
+    "recall": 0.5048467414842608,
+    "f1": 0.5014194797454729,
+    "train_seconds": 13.93155139999908,
+    "trainable_parameters": 9165,
+    "total_parameters": 9165,
+    "best_epoch": 11,
+    "validation": {
+      "accuracy": 0.5295245398773006,
+      "f1": 0.5010211092103941
+    },
+    "sha256": "66137bd05d87fefc72bc313fb2e1d097f9831bfa62496f9defd5ffad2340b585"
+  },
+  "multilayer": {
+    "accuracy": 0.6224971304680526,
+    "precision": 0.5992141569243027,
+    "recall": 0.5940706075775263,
+    "f1": 0.5943690152969532,
+    "train_seconds": 55.04152510000131,
+    "trainable_parameters": 191631,
+    "total_parameters": 192399,
+    "best_epoch": 25,
+    "validation": {
+      "accuracy": 0.6200153374233128,
+      "f1": 0.5972135786910221
+    },
+    "sha256": "ff35a3c689c83e8142fc36bd3e16abc3e7fe53c20c2a2bb1ac30c3a5854578f1"
+  },
+  "custom_cnn": {
+    "accuracy": 0.5591123581175871,
+    "precision": 0.537869289767182,
+    "recall": 0.5074136428877088,
+    "f1": 0.5074385597690568,
+    "train_seconds": 287.61101939999935,
+    "trainable_parameters": 86367,
+    "total_parameters": 86783,
+    "best_epoch": 11,
+    "validation": {
+      "accuracy": 0.5517638036809815,
+      "f1": 0.5045564698453563
+    },
+    "sha256": "504df11243faffd945780cd44e30e258a9c06048503e027260f3fd3d66390b32"
+  }
+}

@@ -1,0 +1,188 @@
+{
+  "names": [
+    "Lycorma delicatula",
+    "Aphids",
+    "Blister beetle",
+    "Corn borer",
+    "Mole cricket",
+    "Beet army worm",
+    "Legume blister beetle",
+    "Limacodidae",
+    "Locustoidea",
+    "Cicadella viridis",
+    "Xylotrechus",
+    "Grub",
+    "Rice water weevil",
+    "Flea beetle",
+    "Icerya purchasi Maskell"
+  ],
+  "baselines": {
+    "single_layer": {
+      "accuracy": 0.5295245398773006,
+      "f1": 0.5010211092103941,
+      "minority": 0.4700352924718592,
+      "tail": [
+        0.35406698564593303,
+        0.5747126436781609,
+        0.4161073825503356,
+        0.43902439024390244,
+        0.5662650602409639
+      ]
+    },
+    "multilayer": {
+      "accuracy": 0.6200153374233128,
+      "f1": 0.5972135786910221,
+      "minority": 0.5907534626343556,
+      "tail": [
+        0.4807692307692308,
+        0.6440677966101694,
+        0.6329113924050633,
+        0.5512820512820513,
+        0.6447368421052632
+      ]
+    },
+    "custom_cnn": {
+      "accuracy": 0.5517638036809815,
+      "f1": 0.5045564698453563,
+      "minority": 0.46484612626463484,
+      "tail": [
+        0.4245810055865922,
+        0.5444444444444444,
+        0.4857142857142857,
+        0.4153846153846154,
+        0.45410628019323673
+      ]
+    }
+  },
+  "metrics": {
+    "single_layer": {
+      "trial": "smooth",
+      "kind": "compact",
+      "sha256": "2c3626c8bab250f36a04dc75bf54461810fc0a24771642737316fb6b688ec429",
+      "parent_sha256": "66137bd05d87fefc72bc313fb2e1d097f9831bfa62496f9defd5ffad2340b585",
+      "best_epoch": 20,
+      "train_seconds": 11.571256299999732,
+      "validation": {
+        "accuracy": 0.5636503067484663,
+        "f1": 0.534960837155682,
+        "minority": 0.5121403059133052,
+        "tail": [
+          0.42105263157894735,
+          0.6137566137566137,
+          0.4897959183673469,
+          0.46835443037974683,
+          0.567741935483871
+        ]
+      },
+      "recipe": [
+        "single_layer",
+        "compact",
+        [],
+        "linear",
+        0.18,
+        "adamw",
+        0.001,
+        0.28,
+        0.01,
+        30
+      ],
+      "input_size": 1186,
+      "architecture": {
+        "widths": [],
+        "activation": "linear",
+        "dropout": 0.18,
+        "input_dropout": 0.18,
+        "transfer": false,
+        "fine_tuned": false
+      }
+    },
+    "multilayer": {
+      "trial": "balanced",
+      "kind": "compact",
+      "sha256": "c1eb044bead8b2175a8a4bee4c5c29942283eb2bf75adeb76917d006092606bf",
+      "parent_sha256": "ff35a3c689c83e8142fc36bd3e16abc3e7fe53c20c2a2bb1ac30c3a5854578f1",
+      "best_epoch": 36,
+      "train_seconds": 35.10262299999886,
+      "validation": {
+        "accuracy": 0.6487730061349694,
+        "f1": 0.628750406220698,
+        "minority": 0.6137142100163718,
+        "tail": [
+          0.5539906103286385,
+          0.6626506024096386,
+          0.7012987012987013,
+          0.5419354838709678,
+          0.6086956521739131
+        ]
+      },
+      "recipe": [
+        "multilayer",
+        "compact",
+        [
+          320,
+          160
+        ],
+        "gelu",
+        0.42,
+        "adamw",
+        0.001,
+        0.35,
+        0.01,
+        36
+      ],
+      "input_size": 1186,
+      "architecture": {
+        "widths": [
+          320,
+          160
+        ],
+        "activation": "gelu",
+        "dropout": 0.42,
+        "input_dropout": 0.12,
+        "transfer": false,
+        "fine_tuned": false
+      }
+    },
+    "custom_cnn": {
+      "trial": "tune",
+      "kind": "pixels",
+      "sha256": "7e2cd9aa5ee743fcab87a17e59feb97912a4b460b544a81904d1f130a6cf13be",
+      "parent_sha256": "504df11243faffd945780cd44e30e258a9c06048503e027260f3fd3d66390b32",
+      "best_epoch": 5,
+      "train_seconds": 210.47847340000044,
+      "validation": {
+        "accuracy": 0.709739263803681,
+        "f1": 0.6947087919210803,
+        "minority": 0.6793462514489954,
+        "tail": [
+          0.6425339366515838,
+          0.7135135135135136,
+          0.6770833333333334,
+          0.6577181208053692,
+          0.7058823529411765
+        ]
+      },
+      "recipe": [
+        "custom_cnn",
+        "pixels",
+        [],
+        "gelu",
+        0.3,
+        "adamw",
+        4.5e-05,
+        0.35,
+        0.0,
+        5
+      ],
+      "input_size": 3,
+      "architecture": {
+        "widths": [],
+        "activation": "gelu",
+        "dropout": 0.3,
+        "input_dropout": 0.3,
+        "transfer": true,
+        "fine_tuned": true
+      }
+    }
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "names": [
+    "Lycorma delicatula",
+    "Aphids",
+    "Blister beetle",
+    "Corn borer",
+    "Mole cricket",
+    "Beet army worm",
+    "Legume blister beetle",
+    "Limacodidae",
+    "Locustoidea",
+    "Cicadella viridis",
+    "Xylotrechus",
+    "Grub",
+    "Rice water weevil",
+    "Flea beetle",
+    "Icerya purchasi Maskell"
+  ],
+  "hashes": {
+    "single_layer": "66137bd05d87fefc72bc313fb2e1d097f9831bfa62496f9defd5ffad2340b585",
+    "multilayer": "ff35a3c689c83e8142fc36bd3e16abc3e7fe53c20c2a2bb1ac30c3a5854578f1",
+    "custom_cnn": "504df11243faffd945780cd44e30e258a9c06048503e027260f3fd3d66390b32"
+  },
+  "validation": {
+    "single_layer": {
+      "baseline": {
+        "accuracy": 0.3017638036809816,
+        "f1": 0.2576459690504599
+      },
+      "candidate": {
+        "accuracy": 0.5295245398773006,
+        "f1": 0.5010211092103941
+      },
+      "selected": true,
+      "train_seconds": 13.93155139999908,
+      "best_epoch": 11
+    },
+    "multilayer": {
+      "baseline": {
+        "accuracy": 0.43826687116564417,
+        "f1": 0.40353376772383703
+      },
+      "candidate": {
+        "accuracy": 0.6200153374233128,
+        "f1": 0.5972135786910221
+      },
+      "selected": true,
+      "train_seconds": 55.04152510000131,
+      "best_epoch": 25
+    },
+    "custom_cnn": {
+      "baseline": {
+        "accuracy": 0.5157208588957055,
+        "f1": 0.4357086472202133
+      },
+      "candidate": {
+        "accuracy": 0.5517638036809815,
+        "f1": 0.5045564698453563
+      },
+      "selected": true,
+      "train_seconds": 287.61101939999935,
+      "best_epoch": 11
+    }
+  }
+}

@@ -1,0 +1,105 @@
+{
+  "Lycorma delicatula": {
+    "precision": 0.6794625719769674,
+    "recall": 0.6662484316185696,
+    "f1-score": 0.6727906240101362,
+    "support": 1594.0
+  },
+  "Aphids": {
+    "precision": 0.5484672742336372,
+    "recall": 0.5386493083807974,
+    "f1-score": 0.5435139573070608,
+    "support": 1229.0
+  },
+  "Blister beetle": {
+    "precision": 0.45582329317269077,
+    "recall": 0.39824561403508774,
+    "f1-score": 0.4250936329588015,
+    "support": 570.0
+  },
+  "Corn borer": {
+    "precision": 0.4601113172541744,
+    "recall": 0.48627450980392156,
+    "f1-score": 0.47283126787416585,
+    "support": 510.0
+  },
+  "Mole cricket": {
+    "precision": 0.5457364341085271,
+    "recall": 0.7111111111111111,
+    "f1-score": 0.6175438596491228,
+    "support": 495.0
+  },
+  "Beet army worm": {
+    "precision": 0.4476744186046512,
+    "recall": 0.47925311203319504,
+    "f1-score": 0.46292585170340683,
+    "support": 482.0
+  },
+  "Legume blister beetle": {
+    "precision": 0.5103092783505154,
+    "recall": 0.46808510638297873,
+    "f1-score": 0.4882860665844636,
+    "support": 423.0
+  },
+  "Limacodidae": {
+    "precision": 0.5520581113801453,
+    "recall": 0.5415676959619953,
+    "f1-score": 0.5467625899280576,
+    "support": 421.0
+  },
+  "Locustoidea": {
+    "precision": 0.40707964601769914,
+    "recall": 0.43914081145584727,
+    "f1-score": 0.4225028702640643,
+    "support": 419.0
+  },
+  "Cicadella viridis": {
+    "precision": 0.55470737913486,
+    "recall": 0.5677083333333334,
+    "f1-score": 0.5611325611325612,
+    "support": 384.0
+  },
+  "Xylotrechus": {
+    "precision": 0.39590443686006827,
+    "recall": 0.336231884057971,
+    "f1-score": 0.36363636363636365,
+    "support": 345.0
+  },
+  "Grub": {
+    "precision": 0.5962962962962963,
+    "recall": 0.624031007751938,
+    "f1-score": 0.6098484848484849,
+    "support": 258.0
+  },
+  "Rice water weevil": {
+    "precision": 0.44075829383886256,
+    "recall": 0.36186770428015563,
+    "f1-score": 0.3974358974358974,
+    "support": 257.0
+  },
+  "Flea beetle": {
+    "precision": 0.41,
+    "recall": 0.3459915611814346,
+    "f1-score": 0.37528604118993136,
+    "support": 237.0
+  },
+  "Icerya purchasi Maskell": {
+    "precision": 0.5217391304347826,
+    "recall": 0.6082949308755761,
+    "f1-score": 0.5617021276595745,
+    "support": 217.0
+  },
+  "accuracy": 0.5348807550057391,
+  "macro avg": {
+    "precision": 0.5017418587775918,
+    "recall": 0.5048467414842608,
+    "f1-score": 0.5014194797454729,
+    "support": 7841.0
+  },
+  "weighted avg": {
+    "precision": 0.5335377268471199,
+    "recall": 0.5348807550057391,
+    "f1-score": 0.532798494189943,
+    "support": 7841.0
+  }
+}

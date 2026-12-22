@@ -1,7 +1,9 @@
+import metrics from "./data/evaluation.json";
+import Comparison from "./components/Comparison.jsx";
 import InsectLibrary from "./components/InsectLibrary.jsx";
 import DeveloperStudio from "./components/DeveloperStudio";
 import { useEffect, useState } from "react";
-import * as insectData from "./data/insects.js";
+import { insects as insectProfiles } from "./data/insects.js";
 import {
   Activity, ArrowRight, BrainCircuit, Bug, CheckCircle2,
   ChevronRight, FlaskConical, ImagePlus, Layers3,
@@ -10,6 +12,9 @@ import {
 } from "lucide-react";
 import "./App.css";
 
+const { single_layer: single, multilayer: mlp, custom_cnn: cnn } = metrics;
+const hidden = mlp.architecture?.widths ?? [256, 128];
+const mlpActivation = mlp.architecture?.activation === "gelu" ? "GELU" : "ReLU";
 const API_URL = "http://127.0.0.1:8000";
 
 const navigation = [
@@ -29,7 +34,7 @@ const insectNames = [
 ];
 
 // Works with either a named or default export from insects.js.
-const insectProfiles = insectData.insects ?? insectData.default ?? [];
+
 
 function InsectFactToast({ insect, onClose, onOpenProfile }) {
   if (!insect) return null;
@@ -178,7 +183,7 @@ export default function App() {
       }
 
       // A rejected image is a valid API result, not a server error.
-      // The binary gate must pass before either ANN prediction is displayed.
+      // The binary gate must pass before any prediction is displayed.
       if (data.is_insect === false) {
         setRejection(data);
         setResult(null);
@@ -265,7 +270,7 @@ export default function App() {
               <span className="status-dot" />
               <strong>AI Engine</strong>
             </div>
-            <p>Single-Layer & Multilayer ANN</p>
+            <p>ANN & Custom CNN</p>
             <span>15 insect categories</span>
           </div>
           <p className="sidebar-footer">INSECTCLASS AI • UNIVERSITY PROJECT</p>
@@ -295,7 +300,7 @@ export default function App() {
             <strong>{currentPage.label}</strong>
           </div>
           <div className="topbar-right">
-            <span className="version-tag">v1.0 • ANN ENGINE</span>
+            <span className="version-tag">v1.1 • AI ENGINE</span>
             <div className="avatar">IC</div>
           </div>
         </header>
@@ -316,12 +321,12 @@ export default function App() {
                   </h1>
                   <p>
                     Upload an insect photograph and explore predictions
-                    from two feedforward neural networks trained on
+                    from three neural networks trained on
                     agricultural insect imagery.
                   </p>
                   <div className="hero-meta">
                     <span><Layers3 size={16} /> 15 Categories</span>
-                    <span><BrainCircuit size={16} /> 2 ANN Models</span>
+                    <span><BrainCircuit size={16} /> 2 ANNs + 1 CNN</span>
                     <span><Activity size={16} /> Live Inference</span>
                   </div>
                 </div>
@@ -335,7 +340,7 @@ export default function App() {
                 <div>
                   <div className="section-kicker">01 / IDENTIFICATION</div>
                   <h2>Insect Explorer</h2>
-                  <p>Analyze an image using our trained ANN classifiers.</p>
+                  <p>Analyze an image using our trained classifiers.</p>
                 </div>
               </section>
 
@@ -416,7 +421,7 @@ export default function App() {
                         {rejection.message || "Please upload a photograph containing an insect."}
                       </p>
                       <small style={{ display: "block", marginTop: "8px", opacity: 0.8 }}>
-                        The ANN classifiers were skipped. The screening model can make mistakes.
+                        The classifiers were skipped. The screening model can make mistakes.
                       </small>
                     </div>
                   )}
@@ -459,7 +464,7 @@ export default function App() {
 
                   <div className="overview-stat">
                     <span>Classification Models</span>
-                    <strong>02</strong>
+                    <strong>{result && !result.custom_cnn ? "02" : "03"}</strong>
                   </div>
                   <div className="overview-stat">
                     <span>Recognizable Categories</span>
@@ -487,23 +492,33 @@ export default function App() {
                     <div>
                       <div className="section-kicker">02 / INFERENCE OUTPUT</div>
                       <h2>Classification Results</h2>
-                      <p>Side-by-side predictions from both ANN architectures.</p>
+                      <p>Side-by-side predictions from the ANNs and custom CNN.</p>
                     </div>
                   </div>
 
                   <div className="result-grid">
                     <PredictionCard
                       title="Single-Layer ANN"
-                      subtitle="Flatten → Softmax"
+                      subtitle={`${single.input_size ?? 610} features / Softmax`}
                       data={result.single_layer}
                       onViewProfile={openInsectProfile}
                     />
                     <PredictionCard
                       title="Multilayer ANN"
-                      subtitle="Dense(512) → Dense(256) → Softmax"
+                      subtitle={[...hidden.map(n => `Dense(${n})`), "Softmax"].join(" / ")}
                       data={result.multilayer}
                       onViewProfile={openInsectProfile}
                     />
+                    {result.custom_cnn ? (
+                      <PredictionCard
+                        title="Custom CNN"
+                        subtitle={cnn.architecture?.transfer ? "MobileNetV2 / Residual CNN" : "Convolution / Pooling / Softmax"}
+                        data={result.custom_cnn}
+                        onViewProfile={openInsectProfile}
+                      />
+                    ) : (
+                      <div className="prediction-card" role="status">Custom CNN unavailable. The ANN results are still available.</div>
+                    )}
                   </div>
                   <p className="results-disclaimer">
                     Scores represent model-generated probabilities, not
@@ -530,14 +545,14 @@ export default function App() {
                   <span className="eyebrow"><span className="eyebrow-dot" /> RESEARCH PROJECT / ARTIFICIAL NEURAL NETWORKS</span>
                   <h1>Inside <span>InsectClass AI.</span></h1>
                   <p>
-                    A university research project exploring how single-layer and multilayer
-                    feedforward neural networks classify agricultural insect photographs.
+                    A university research project exploring how feedforward and convolutional
+                    neural networks classify agricultural insect photographs.
                     Built for transparent experimentation, comparison, and learning.
                   </p>
                   <div className="about-hero-tags">
                     <span><Database size={15} /> IP102 dataset</span>
                     <span><Bug size={15} /> 15 selected classes</span>
-                    <span><BrainCircuit size={15} /> 2 finalist ANNs</span>
+                    <span><BrainCircuit size={15} /> 3 classifiers</span>
                   </div>
                 </div>
                 <div className="about-hero-icon"><BrainCircuit size={112} strokeWidth={0.9} /></div>
@@ -565,7 +580,7 @@ export default function App() {
                 <article className="panel about-detail-card">
                   <div className="about-card-icon"><Microscope size={22} /></div>
                   <h3>Experimental data expansion</h3>
-                  <p>The final improved ANN models were trained on 15,662 official training images across 15 classes. Early experiments used a balanced subset of 4,500 images.</p>
+                  <p>The three classifiers were trained on 15,662 official training images across 15 classes. Early experiments used a balanced subset of 4,500 images.</p>
                   <div className="about-pill-row"><span>15,662 final training images</span><span>Class counts vary</span></div>
                 </article>
               </div>
@@ -573,22 +588,29 @@ export default function App() {
               <div className="about-section-title">
                 <span>02 / MODEL DESIGN</span>
                 <h2><Cpu size={23} /> Our neural networks</h2>
-                <p>Two feedforward ANN architectures were selected for comparison. Neither is a convolutional neural network or a pretrained image model.</p>
+                <p>The ANNs use fixed color, texture and edge features. The CNN learns spatial patterns. See Developer Studio for layer details.</p>
               </div>
               <div className="about-grid">
                 <article className="panel about-detail-card">
                   <div className="about-card-icon"><Layers3 size={22} /></div>
                   <h3>Single-Layer ANN</h3>
-                  <div className="about-model-path">64 × 64 RGB → Flatten → 15-class Softmax</div>
-                  <p>A simple baseline without hidden layers. Flatten converts each image into a feature vector, and softmax produces class probability scores.</p>
-                  <strong className="about-parameter">184,335 trainable parameters</strong>
+                  <div className="about-model-path">64 × 64 RGB / {single.input_size ?? 610} features / 15-class Softmax</div>
+                  <p>A single dense layer maps standardized features to 15 probabilities. Training uses {Math.round((single.architecture?.input_dropout ?? .08) * 100)}% input dropout.</p>
+                  <strong className="about-parameter">{metrics.single_layer.trainable_parameters.toLocaleString("en-US")} trainable parameters</strong>
                 </article>
                 <article className="panel about-detail-card">
                   <div className="about-card-icon"><BrainCircuit size={22} /></div>
                   <h3>Improved Multilayer ANN</h3>
-                  <div className="about-model-path">Resize to 32 × 32 → Flatten → 512 ReLU → 256 ReLU → Softmax</div>
-                  <p>Two hidden dense layers with batch normalization and 30% dropout learn nonlinear combinations of pixel features. The model resizes images to 32 × 32 internally.</p>
-                  <strong className="about-parameter">1,710,095 trainable parameters</strong>
+                  <div className="about-model-path">{mlp.input_size ?? 610} features / {hidden.join(" / ")} / Softmax</div>
+                  <p>The hidden layers use batch normalization, {mlpActivation} and {Math.round((mlp.architecture?.dropout ?? .35) * 100)}% dropout.</p>
+                  <strong className="about-parameter">{metrics.multilayer.trainable_parameters.toLocaleString("en-US")} trainable parameters</strong>
+                </article>
+                <article className="panel about-detail-card">
+                  <div className="about-card-icon"><BrainCircuit size={22} /></div>
+                  <h3>Custom CNN</h3>
+                  <div className="about-model-path">{cnn.architecture?.transfer ? "MobileNetV2 / residual block / pooling / Softmax" : "64 x 64 RGB / 4 blocks / pooling / Softmax"}</div>
+                  <p>{cnn.architecture?.transfer ? "A custom residual CNN combines features from two depths of a pretrained network. A separate binary model screens uploads." : "Convolutions learn spatial patterns before pooling and classification."}</p>
+                  <strong className="about-parameter">{metrics.custom_cnn.trainable_parameters.toLocaleString("en-US")} trainable parameters</strong>
                 </article>
               </div>
 
@@ -599,18 +621,8 @@ export default function App() {
               </div>
               <div className="panel about-evaluation">
                 <div className="about-eval-title"><GitCompareArrows size={20} /><h3>Finalist comparison</h3><span>TEST SET · 7,841 IMAGES</span></div>
-                <div className="about-table-scroll">
-                  <table className="about-results-table">
-                    <thead><tr><th>Metric</th><th>Single-Layer ANN</th><th>Improved Multilayer ANN</th></tr></thead>
-                    <tbody>
-                      <tr><td>Accuracy</td><td>31.44%</td><td>43.54%</td></tr>
-                      <tr><td>Macro precision</td><td>26.64%</td><td>42.68%</td></tr>
-                      <tr><td>Macro recall</td><td>27.14%</td><td>38.78%</td></tr>
-                      <tr><td>Macro F1-score</td><td>26.45%</td><td>39.86%</td></tr>
-                    </tbody>
-                  </table>
-                </div>
-                <p className="about-eval-note">The improved multilayer model outperformed the improved single-layer model on accuracy and macro F1. Both substantially improved over the original baselines, but neither is dependable enough for confirmed species identification.</p>
+                <Comparison />
+                <p className="about-eval-note">Training times cover fitting and validation, excluding cached feature extraction. Predictions remain experimental.</p>
                 <button type="button" className="about-studio-link" onClick={() => { setPage("studio"); window.scrollTo(0, 0); }}>
                   <BarChart3 size={17} /> Explore training graphs & confusion matrices <ArrowRight size={17} />
                 </button>
@@ -624,7 +636,7 @@ export default function App() {
                 <article className="panel about-detail-card">
                   <div className="about-card-icon"><AlertCircle size={22} /></div>
                   <h3>Current limitations</h3>
-                  <p>Many categories are visually similar, some labels describe broad insect groups, and image quality and class frequencies vary. Flattened-pixel ANNs also lack the spatial feature extraction of CNNs. Scores are not calibrated certainty.</p>
+                  <p>Many categories are visually similar, some labels describe broad insect groups, and image quality and class frequencies vary. The ANNs use fixed image descriptors and the CNN learns its own filters. Scores are not calibrated certainty.</p>
                 </article>
                 <article className="panel about-detail-card">
                   <div className="about-card-icon"><Leaf size={22} /></div>

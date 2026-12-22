@@ -5,31 +5,21 @@ import {
     XAxis, YAxis, Tooltip, Legend
 } from "recharts";
 
-// Files are copied from D:\Claude_InsectClass\results to frontend/public/evaluation.
-// These are the FINAL selected models; do not use the older v4 plots.
-const histories = [
-    {
-        name: "Improved Single-Layer ANN",
-        file: "/evaluation/improved_single_layer_s_full_noaug_history.json",
-        bestEpoch: 22
-    },
-    {
-        name: "Improved Multilayer ANN (512 / 256)",
-        file: "/evaluation/improved_multilayer_m_final_512_history.json",
-        bestEpoch: 43
-    }
+import metrics from "../data/evaluation.json";
+
+const classifiers = [
+    ["custom_cnn", "Custom CNN"],
+    ["single_layer", "Single-Layer ANN"],
+    ["multilayer", "Multilayer ANN"]
 ];
 
-const confusionMatrices = [
-    {
-        name: "Improved Single-Layer ANN",
-        file: "/evaluation/single_layer_improved_test_cm.png"
-    },
-    {
-        name: "Improved Multilayer ANN (512 / 256)",
-        file: "/evaluation/multilayer_improved_test_cm.png"
-    }
-];
+const histories = classifiers.map(([key, name]) => ({
+    name, file: `/evaluation/classifiers_v2/${key}_history.json`, bestEpoch: metrics[key].best_epoch
+}));
+
+const confusionMatrices = classifiers.map(([key, name]) => ({
+    name, file: `/evaluation/classifiers_v2/${key}_test_cm.png`
+}));
 
 const tooltipStyle = {
     backgroundColor: "#15231b",
@@ -118,7 +108,7 @@ export default function TrainingAnalysis() {
                         loss: history.loss[i],
                         val_loss: history.val_loss[i]
                     }));
-                    return { name: item.name, rows, bestEpoch: item.bestEpoch };
+                    return { name: item.name, rows, bestEpoch: item.bestEpoch ?? history.val_accuracy.indexOf(Math.max(...history.val_accuracy)) + 1 };
                 } catch (e) {
                     return { name: item.name, error: e.message };
                 }
@@ -139,7 +129,7 @@ export default function TrainingAnalysis() {
                 <div>
                     <span>04 / TRAINING HISTORY</span>
                     <h2>Accuracy &amp; Loss Curves</h2>
-                    <p>Actual training and validation histories of the two selected improved ANN models.</p>
+                    <p>The CNN curves cover fine-tuning after the frozen-backbone stage. ANN curves cover the full runs. Training losses include class weights.</p>
                 </div>
             </div>
 
@@ -163,7 +153,7 @@ export default function TrainingAnalysis() {
                 </div>
             ))}
             <p className="results-disclaimer">
-                Early stopping restored the weights from the best epoch according to validation accuracy.
+                Selection considers validation accuracy, macro F1 and minority-class performance.
                 The final point of each curve represents the last trained epoch, not necessarily the saved checkpoint.
             </p>
 

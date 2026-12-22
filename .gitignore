@@ -49,3 +49,6 @@ Thumbs.db
 
 experiments/insect_detector/models/insect_detector.keras
 experiments/insect_detector/models/insect_detector_v2.keras
+!models/custom_cnn_final.keras
+
+experiments/classifiers_v2/*.partial
